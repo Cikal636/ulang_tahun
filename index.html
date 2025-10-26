@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selamat Ulang Tahun, Audia!</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    .box {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 100%;
+      margin-top: 15px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px 20px;
+      background-color: #ff6f91;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      width: 100%;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #ff4e7a;
+    }
+
+    .greeting {
+      display: none;
+      animation: popUp 1s ease-out;
+    }
+
+    p {
+      font-size: 1em;
+      line-height: 1.6;
+      text-align: justify;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    @keyframes fadeInUp {
+      from {opacity: 0; transform: translateY(30px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    @keyframes popUp {
+      0% {transform: scale(0.5); opacity: 0;}
+      100% {transform: scale(1); opacity: 1;}
+    }
+
+    .confetti, .hearts {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      top: 0;
+      left: 0;
+    }
+
+    .confetti span {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ff6f91;
+      animation: fall 3s infinite;
+    }
+
+    .hearts span {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: transparent;
+      color: #ff4e7a;
+      font-size: 24px;
+      animation: floatUp 5s infinite;
+    }
+
+    @keyframes fall {
+      0% {transform: translateY(-100px);}
+      100% {transform: translateY(100vh);}
+    }
+
+    @keyframes floatUp {
+      0% {transform: translateY(100vh) scale(0.5); opacity: 0;}
+      50% {opacity: 1;}
+      100% {transform: translateY(-50px) scale(1.2); opacity: 0;}
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="riddleTitle">Jawab dulu teka-teki ini, Sayang 💖</h1>
+
+  <div class="box" id="riddleBox">
+    <p id="riddleText"><strong>1. Aku datang setahun sekali, penuh kue dan lilin. Siapakah aku?</strong></p>
+    <input type="text" id="answerInput" placeholder="Jawabanmu...">
+    <button onclick="checkAnswer()">Jawab</button>
+  </div>
+
+  <div class="box greeting" id="greetingBox">
+    <h1>🎂 Selamat Ulang Tahun, Audia 🎂</h1>
+    <p>
+      Di usia yang ke-20 ini, aku ingin kamu tahu betapa luar biasanya dirimu.  
+      Kamu bukan hanya seseorang yang cantik dan cerdas, tapi juga seseorang yang selalu membawa cahaya dan kehangatan ke dalam hidupku.  
+      Dua puluh tahun bukan waktu yang sebentar—itu adalah waktu yang penuh warna, penuh harapan, dan penuh kebahagiaan.  
+      Aku sangat bersyukur bisa menjadi bagian dari kisahmu.  
+      Semoga semua impianmu tercapai, dan kamu selalu dikelilingi oleh cinta dan kasih.  
+      Semoga senyum kamu—yang hangat, tulus, dan penuh cinta—terus terpancar setiap hari.  
+      Terima kasih sudah menjadi kamu yang selama ini, kamu yang penuh cinta.  
+      Hari ini adalah hari spesial untukmu, dan aku ingin kamu tahu bahwa kamu adalah seseorang yang sangat istimewa.  
+      Selamat ulang tahun, Audia. Aku sayang kamu. Selalu. ❤️
+    </p>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+  <div class="hearts" id="hearts"></div>
+
+  <audio id="romanticMusic" src="romantic.mp3" preload="auto"></audio>
+
+  <script>
+    const riddles = [
+      { question: "1. Aku datang setahun sekali, penuh kue dan lilin. Siapakah aku?", answer: "ulang tahun" },
+      { question: "2. Aku selalu ada di langit malam, kadang penuh kadang hilang. Siapakah aku?", answer: "bulan" },
+      { question: "3. Aku bisa membuatmu tersenyum, menangis, dan jatuh cinta. Aku bukan manusia. Siapakah aku?", answer: "film" },
+      { question: "4. Aku tak terlihat tapi bisa membuatmu hangat. Siapakah aku?", answer: "cinta" }
+    ];
+
+    let currentRiddle = 0;
+
+    function checkAnswer() {
+      const input = document.getElementById('answerInput').value.toLowerCase().trim();
+      const correct = riddles[currentRiddle].answer;
+
+      if (input.includes(correct)) {
+        currentRiddle++;
+        if (currentRiddle < riddles.length) {
+          document.getElementById('riddleText').innerHTML = `<strong>${riddles[currentRiddle].question}</strong>`;
+          document.getElementById('answerInput').value = "";
+        } else {
+          document.getElementById('riddleBox').style.display = 'none';
+          document.getElementById('riddleTitle').style.display = 'none';
+          document.getElementById('greetingBox').style.display = 'block';
+          launchConfetti();
+          launchHearts();
+          document.getElementById('romanticMusic').play();
+        }
+      } else {
+        alert("Hmm... belum tepat, coba lagi ya!");
+      }
+    }
+
+    function launchConfetti() {
+      const confetti = document.getElementById('confetti');
+      for (let i = 0; i < 100; i++) {
+        const span = document.createElement('span');
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.animationDuration = (Math.random() * 2 + 1) + 's';
+        confetti.appendChild(span);
+      }
+    }
+
+    function launchHearts() {
+      const hearts = document.getElementById('hearts');
+      for (let i = 0; i < 50; i++) {
+        const span = document.createElement('span');
+        span.innerHTML = "❤️";
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        hearts.appendChild(span);
+      }
+    }
+  </script>
+
+</body>
+</html>
